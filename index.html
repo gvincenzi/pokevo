@@ -2,25 +2,43 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pokevo - Évolutions Pokémon</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#dc2626">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Pokevo - Motismart</title>
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="apple-touch-icon" href="icon.svg">
     <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>POKEVO</h1>
-            <p>Découvrez les évolutions des Pokémon en un clic !</p>
-        </header>
-
-        <div class="search-box">
-            <input type="text" id="pokemon-input" placeholder="Ex : bulbizarre, évoli, 25..." autocomplete="off">
-            <button id="search-btn">CHERCHER</button>
+    <div class="pokedex-shell">
+        <!-- Viso dello Smart Rotom (Motismart) -->
+        <div class="rotom-header">
+            <div class="rotom-eye rotom-eye-left"></div>
+            <div class="rotom-visor">
+                <span class="device-model">MOTISMART // POKÉVO</span>
+            </div>
+            <div class="rotom-eye rotom-eye-right"></div>
         </div>
 
-        <div id="results" class="results">
-            <!-- Les résultats apparaîtront ici -->
+        <div class="pokedex-screen">
+            <header>
+                <h1>POKEVO</h1>
+                <p>Découvrez les évolutions des Pokémon en un clic !</p>
+            </header>
+
+            <div class="search-box">
+                <input type="text" id="pokemon-input" placeholder="Ex : bulbizarre, évoli, 25..." autocomplete="off">
+                <button id="search-btn">CHERCHER</button>
+            </div>
+
+            <div id="results" class="results">
+                <p class="empty-state">Entrez le nom ou le numéro d'un Pokémon pour analyser sa chaîne d'évolution.</p>
+            </div>
         </div>
     </div>
 
@@ -31,7 +49,6 @@
             Tout le monde est libre d'utiliser cette application web et son code librement.
         </p>
     </footer>
-
 
     <script src="script.js"></script>
 </body>

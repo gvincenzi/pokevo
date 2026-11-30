@@ -1,31 +1,157 @@
 :root {
-    --primary-color: #ff0000;
-    --secondary-color: #ffcc00;
-    --bg-color: #f8f8f8;
-    --text-color: #333;
+    --dex-red: #dc2626;
+    --dex-red-dark: #991b1b;
+    --rotom-cyan: #38bdf8;
+    --rotom-glow: #7dd3fc;
+    --screen-bg: #f1f5f9;
+    --text-dark: #0f172a;
+    --text-muted: #64748b;
+    --border-soft: #cbd5e1;
+}
+
+* {
+    box-sizing: border-box;
 }
 
 body {
-    font-family: 'Press Start 2P', cursive;
+    font-family: 'Inter', sans-serif;
     margin: 0;
-    padding: 20px;
-    color: var(--text-color);
-    min-height: 100vh;
-    background-color: #1e293b;
-    background-image: 
-        radial-gradient(#334155 2px, transparent 2px),
-        radial-gradient(#334155 2px, #1e293b 2px);
-    background-size: 40px 40px;
-    background-position: 0 0, 20px 20px;
+    padding: 24px 16px;
+    color: var(--text-dark);
+    min-height: 100dvh;
+    background-color: #0f172a;
+    background-image:
+        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.14), transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(220, 38, 38, 0.16), transparent 40%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
 }
 
-.container {
-    max-width: 800px;
-    margin: 0 auto;
-    background-color: rgba(255, 255, 255, 0.95);
+/* Scanner Pokédex durante il caricamento */
+.scanner-box {
+    position: relative;
+    overflow: hidden;
+    padding: 34px 16px;
     border-radius: 10px;
-    padding: 20px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    background: linear-gradient(180deg, #f8fafc 0%, #e0f2fe 50%, #f8fafc 100%);
+    border: 1.5px solid #bae6fd;
+    text-align: center;
+}
+
+.scanner-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, transparent 0%, #38bdf8 50%, transparent 100%);
+    box-shadow: 0 0 14px 3px rgba(56, 189, 248, 0.75);
+    animation: dexScan 1.3s ease-in-out infinite;
+}
+
+.scanner-text {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #0369a1;
+    margin: 0;
+    text-transform: uppercase;
+}
+
+@keyframes dexScan {
+    0%   { top: 0%; opacity: 0.3; }
+    50%  { opacity: 1; }
+    100% { top: calc(100% - 4px); opacity: 0.3; }
+}
+
+/* Scocca esterna Smart Rotom */
+.pokedex-shell {
+    max-width: 760px;
+    margin: 0 auto;
+    background: linear-gradient(165deg, #ef4444 0%, var(--dex-red) 45%, var(--dex-red-dark) 100%);
+    border-radius: 32px;
+    padding: 18px;
+    border: 3px solid #7f1d1d;
+    box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.55),
+        inset 0 2px 6px rgba(255, 255, 255, 0.35);
+}
+
+/* Fascia superiore con gli occhi di Rotom */
+.rotom-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 10px 14px 10px;
+}
+
+.rotom-eye {
+    width: 48px;
+    height: 26px;
+    background: radial-gradient(circle at 50% 45%, #e0f2fe 0%, var(--rotom-cyan) 55%, #0284c7 100%);
+    border: 3px solid #0f172a;
+    box-shadow:
+        0 0 14px rgba(56, 189, 248, 0.85),
+        inset 0 2px 4px rgba(255, 255, 255, 0.8);
+    position: relative;
+    flex-shrink: 0;
+}
+
+/* Pupilla luminosa verticale */
+.rotom-eye::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 6px;
+    height: 12px;
+    background-color: #ffffff;
+    border-radius: 999px;
+    opacity: 0.9;
+}
+
+/* Taglio inclinato tipico degli occhi di Rotom */
+.rotom-eye-left {
+    border-radius: 6px 22px 6px 22px;
+    transform: rotate(8deg);
+}
+
+.rotom-eye-right {
+    border-radius: 22px 6px 22px 6px;
+    transform: rotate(-8deg);
+}
+
+.rotom-visor {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #0f172a;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 2px solid #334155;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+.device-model {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--rotom-glow);
+    text-align: center;
+}
+
+/* Schermo interno */
+.pokedex-screen {
+    background-color: var(--screen-bg);
+    border-radius: 22px;
+    padding: 22px;
+    border: 4px solid #0f172a;
+    box-shadow: inset 0 4px 14px rgba(15, 23, 42, 0.16);
 }
 
 header {
@@ -34,92 +160,134 @@ header {
 }
 
 h1 {
-    color: var(--primary-color);
-    font-size: 2.5rem;
-    margin: 0 0 10px 0;
-    text-shadow: 3px 3px 0 var(--secondary-color);
+    font-family: 'Chakra Petch', sans-serif;
+    color: var(--dex-red);
+    font-size: 2.2rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    margin: 0 0 6px 0;
 }
 
 header p {
-    font-size: 0.75rem;
-    line-height: 1.5;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin: 0;
 }
 
 h2 {
+    font-family: 'Chakra Petch', sans-serif;
     font-size: 1.1rem;
-    margin-top: 0;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dark);
+    margin: 0 0 16px 0;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #e2e8f0;
 }
 
+/* Barra di ricerca */
 .search-box {
     display: flex;
+    gap: 10px;
     margin-bottom: 20px;
 }
 
 #pokemon-input {
     flex: 1;
-    padding: 12px;
-    border: 2px solid #ccc;
-    border-radius: 5px 0 0 5px;
-    font-family: 'Press Start 2P', cursive;
-    font-size: 0.75rem;
+    padding: 13px 16px;
+    border: 2px solid var(--border-soft);
+    border-radius: 12px;
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem;
+    background-color: #ffffff;
+    color: var(--text-dark);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#pokemon-input:focus {
+    outline: none;
+    border-color: #0ea5e9;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2);
 }
 
 #search-btn {
-    padding: 12px 20px;
-    background-color: var(--primary-color);
-    color: white;
+    padding: 13px 22px;
+    background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+    color: #ffffff;
     border: none;
-    border-radius: 0 5px 5px 0;
+    border-radius: 12px;
     cursor: pointer;
-    font-family: 'Press Start 2P', cursive;
-    font-size: 0.75rem;
-    transition: background-color 0.3s;
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    box-shadow: 0 3px 0 #0369a1;
+    transition: transform 0.1s, filter 0.2s;
 }
 
 #search-btn:hover {
-    background-color: #cc0000;
+    filter: brightness(1.08);
 }
 
+#search-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #0369a1;
+}
+
+/* Area risultati */
 .results {
-    background-color: white;
-    border-radius: 5px;
-    padding: 15px;
-    min-height: 100px;
+    background-color: #ffffff;
+    border-radius: 14px;
+    padding: 18px;
+    border: 1px solid #e2e8f0;
+    min-height: 90px;
 }
 
-.loading, .error {
-    font-size: 0.75rem;
-    line-height: 1.6;
+.empty-state, .loading, .error {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin: 8px 0;
+    text-align: center;
+}
+
+.empty-state, .loading {
+    color: var(--text-muted);
 }
 
 .error {
-    color: #cc0000;
+    color: var(--dex-red);
+    font-weight: 500;
 }
 
+/* Catena evolutiva */
 .evolution-chain {
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    gap: 10px;
 }
 
 .evolution-step {
     display: flex;
     align-items: center;
-    gap: 15px;
-    background-color: #f9fafb;
-    padding: 15px;
-    border-radius: 10px;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-    animation: fadeIn 0.5s ease-in-out;
+    gap: 16px;
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1.5px solid #e2e8f0;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    animation: fadeIn 0.35s ease-out;
 }
 
 .evolution-step img {
-    width: 80px;
-    height: 80px;
-    border-radius: 50%;
-    border: 3px solid var(--primary-color);
-    background-color: white;
-    object-fit: cover;
+    width: 82px;
+    height: 82px;
+    border-radius: 14px;
+    background: radial-gradient(circle, #ffffff 35%, #e2e8f0 100%);
+    border: 2px solid #cbd5e1;
+    padding: 4px;
+    object-fit: contain;
+    flex-shrink: 0;
 }
 
 .evolution-info {
@@ -128,77 +296,107 @@ h2 {
 
 .evolution-info h3 {
     margin: 0;
-    font-size: 1.1rem;
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
 }
 
 .evolution-info h3 a {
-    color: var(--primary-color);
+    color: var(--text-dark);
     text-decoration: none;
-    transition: opacity 0.2s;
+    transition: color 0.2s;
 }
 
 .evolution-info h3 a:hover {
-    text-decoration: underline;
-    opacity: 0.8;
+    color: var(--dex-red);
 }
 
 .evolution-info p {
-    margin: 8px 0 0 0;
-    color: var(--text-color);
-    font-size: 0.75rem;
+    margin: 4px 0 0 0;
+    font-family: 'Chakra Petch', sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: var(--text-muted);
 }
 
+/* Tipi Pokémon a pillola */
+.pokemon-types {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.type-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: #ffffff;
+    background-color: #64748b;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    text-transform: uppercase;
+}
+
+.type-normal   { background-color: #A8A77A; }
+.type-fire     { background-color: #EE8130; }
+.type-water    { background-color: #6390F0; }
+.type-electric { background-color: #D99B06; }
+.type-grass    { background-color: #65B33B; }
+.type-ice      { background-color: #4EB3B0; }
+.type-fighting { background-color: #C22E28; }
+.type-poison   { background-color: #A33EA1; }
+.type-ground   { background-color: #C49B3E; }
+.type-flying   { background-color: #8E76E8; }
+.type-psychic  { background-color: #F95587; }
+.type-bug      { background-color: #8BA114; }
+.type-rock     { background-color: #B6A136; }
+.type-ghost    { background-color: #735797; }
+.type-dragon   { background-color: #6F35FC; }
+.type-dark     { background-color: #705746; }
+.type-steel    { background-color: #7C7C96; }
+.type-fairy    { background-color: #D685AD; }
+
+/* Frecce e condizioni evolutive */
 .evolution-arrow {
-    text-align: center;
-    font-size: 1.5rem;
-    color: var(--primary-color);
-    margin: 5px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--dex-red);
+    padding: 2px 0;
 }
 
 .evolution-condition {
-    background-color: var(--secondary-color);
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-size: 0.65rem;
-    color: black;
-    display: inline-block;
-    margin-left: 10px;
-    vertical-align: middle;
-    font-family: 'Press Start 2P', cursive;
+    background-color: #fef3c7;
+    border: 1.5px solid #f59e0b;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #92400e;
 }
 
+/* Footer */
 footer {
     text-align: center;
-    margin-top: 20px;
-    font-size: 0.7rem;
-    color: #ffffff;
+    margin-top: 22px;
+    font-size: 0.78rem;
+    line-height: 1.7;
+    color: #cbd5e1;
 }
 
 footer a {
-    color: var(--secondary-color);
+    color: var(--rotom-cyan);
     text-decoration: none;
-}
-
-footer a:hover {
-    text-decoration: underline;
-}
-
-@keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
-
-footer {
-    text-align: center;
-    margin-top: 25px;
-    font-size: 0.65rem;
-    line-height: 1.8;
-    color: #ffffff;
-}
-
-footer a {
-    color: var(--secondary-color);
-    text-decoration: none;
+    font-weight: 600;
 }
 
 footer a:hover {
@@ -206,7 +404,94 @@ footer a:hover {
 }
 
 footer .license {
-    margin-top: 10px;
-    color: #cbd5e1;
-    font-size: 0.6rem;
+    margin-top: 6px;
+    color: #94a3b8;
+    font-size: 0.72rem;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Modalità Smart Rotom full-screen su smartphone */
+@media (max-width: 600px) {
+    body {
+        padding: 6px;
+        background-color: var(--dex-red-dark);
+        background-image: none;
+    }
+
+    .pokedex-shell {
+        min-height: calc(100dvh - 12px);
+        display: flex;
+        flex-direction: column;
+        padding: 10px;
+        border-radius: 26px;
+        border-width: 2px;
+    }
+
+    .rotom-header {
+        padding: 2px 6px 10px 6px;
+        gap: 8px;
+    }
+
+    .rotom-eye {
+        width: 38px;
+        height: 22px;
+    }
+
+    .device-model {
+        font-size: 0.65rem;
+        letter-spacing: 1px;
+    }
+
+    .pokedex-screen {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        padding: 14px;
+        border-radius: 18px;
+        border-width: 3px;
+    }
+
+    h1 {
+        font-size: 1.8rem;
+    }
+
+    .search-box {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .results {
+        flex: 1;
+        padding: 14px;
+    }
+
+    .evolution-step {
+        padding: 12px;
+        gap: 12px;
+    }
+
+    .evolution-step img {
+        width: 66px;
+        height: 66px;
+    }
+
+    footer {
+        margin-top: 14px;
+        padding-bottom: 10px;
+        color: #fee2e2;
+    }
+
+    footer .license {
+        color: #fecaca;
+    }
 }

@@ -41,7 +41,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const index = {};
 
             for (const line of lines) {
-                // Format CSV : pokemon_species_id,local_language_id,name,genus (5 = français)
                 const match = line.match(/^(\d+),5,([^,]+)/);
                 if (match) {
                     const id = match[1];
@@ -63,9 +62,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function searchPokemon(rawInput) {
         const resultsDiv = document.getElementById('results');
-        resultsDiv.innerHTML = '<p class="loading">Chargement...</p>';
+        resultsDiv.innerHTML = `
+            <div class="scanner-box">
+                <div class="scanner-line"></div>
+                <p class="scanner-text">Bzzzt ! Analyse en cours...</p>
+            </div>
+        `;
 
         const cleanInput = normalizeText(rawInput);
+        const minScanTime = new Promise(resolve => setTimeout(resolve, 600));
 
         try {
             let speciesIdOrName = cleanInput;
@@ -84,6 +89,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const evolutionResponse = await fetch(species.evolution_chain.url);
             const evolutionData = await evolutionResponse.json();
 
+            await minScanTime;
             await displayEvolutionChain(evolutionData.chain);
         } catch (error) {
             resultsDiv.innerHTML = `
@@ -108,10 +114,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function processEvolutionStep(evolutionStep, container) {
         const pokemonId = getPokemonIdFromUrl(evolutionStep.species.url);
-        const frenchName = await getFrenchSpeciesName(evolutionStep.species.url, evolutionStep.species.name);
+
+        const [frenchName, types] = await Promise.all([
+            getFrenchSpeciesName(evolutionStep.species.url, evolutionStep.species.name),
+            getPokemonTypes(pokemonId)
+        ]);
 
         const pokepediaSlug = encodeURIComponent(frenchName.replace(/ /g, '_'));
         const pokepediaUrl = `https://www.pokepedia.fr/${pokepediaSlug}`;
+
+        const typesHtml = types.map(t =>
+            `<span class="type-badge type-${t.key}">${t.label}</span>`
+        ).join('');
 
         const stepDiv = document.createElement('div');
         stepDiv.className = 'evolution-step';
@@ -128,6 +142,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     </a>
                 </h3>
                 <p>#${pokemonId}</p>
+                <div class="pokemon-types">${typesHtml}</div>
             </div>
         `;
 
@@ -150,6 +165,24 @@ document.addEventListener('DOMContentLoaded', () => {
                 container.appendChild(arrowDiv);
                 await processEvolutionStep(evolution, container);
             }
+        }
+    }
+
+    async function getPokemonTypes(pokemonId) {
+        try {
+            const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${pokemonId}`);
+            if (!res.ok) return [];
+            const data = await res.json();
+
+            const sortedTypes = data.types.sort((a, b) => a.slot - b.slot);
+            return await Promise.all(
+                sortedTypes.map(async t => ({
+                    key: t.type.name,
+                    label: await getFrenchResourceName(t.type.url, t.type.name)
+                }))
+            );
+        } catch {
+            return [];
         }
     }
 
