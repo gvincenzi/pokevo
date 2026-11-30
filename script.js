@@ -139,7 +139,7 @@ document.addEventListener('DOMContentLoaded', () => {
             getPokemonDetails(`https://pokeapi.co/api/v2/pokemon/${speciesId}`)
         ]);
 
-                // Si le Pokémon possède plusieurs styles/formes (ex : Plumeline, Zygarde)
+        // Si le Pokémon possède plusieurs styles/formes (ex : Plumeline, Zygarde)
         let formsList = [];
         if (speciesInfo.styleVarieties.length > 1) {
             const rawForms = await Promise.all(
@@ -153,7 +153,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 })
             );
 
-            // Supprime les doublons (en gardant la forme par défaut si présente)
             const uniqueMap = new Map();
             for (const form of rawForms) {
                 const existing = uniqueMap.get(form.label);
@@ -162,21 +161,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
 
-            // Trie naturellement (ex : 10 % -> 50 % -> Parfaite)
             formsList = Array.from(uniqueMap.values()).sort((a, b) =>
                 a.label.localeCompare(b.label, 'fr', { numeric: true, sensitivity: 'base' })
             );
         }
 
-
         const stepCard = createPokemonCard({
             displayId: speciesId,
             artworkId: pokemonDetails.id || speciesId,
             frenchName: speciesInfo.frenchName,
+            category: speciesInfo.category,
             region: speciesInfo.region,
             description: speciesInfo.description,
-            types: pokemonDetails.types,
-            stats: pokemonDetails.stats,
+            details: pokemonDetails,
             forms: formsList,
             isMega: false
         });
@@ -198,10 +195,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     displayId: speciesId,
                     artworkId: megaDetails.id,
                     frenchName: megaName,
+                    category: speciesInfo.category,
                     region: speciesInfo.region,
                     description: "",
-                    types: megaDetails.types,
-                    stats: megaDetails.stats,
+                    details: megaDetails,
                     forms: [],
                     isMega: true
                 });
@@ -237,6 +234,29 @@ document.addEventListener('DOMContentLoaded', () => {
         ).join('');
     }
 
+    function renderSpecsHtml({ height, weight, abilities }) {
+        const abilitiesHtml = abilities.length > 0
+            ? abilities.map(a =>
+                `<span class="ability-badge${a.isHidden ? ' hidden-ability' : ''}">${a.name}${a.isHidden ? ' (caché)' : ''}</span>`
+              ).join('')
+            : '<span class="ability-badge">—</span>';
+
+        return `
+            <div class="spec-item">
+                <span class="spec-label">Taille</span>
+                <span class="spec-value">${height}</span>
+            </div>
+            <div class="spec-item">
+                <span class="spec-label">Poids</span>
+                <span class="spec-value">${weight}</span>
+            </div>
+            <div class="spec-item spec-full">
+                <span class="spec-label">Talents</span>
+                <div class="abilities-list">${abilitiesHtml}</div>
+            </div>
+        `;
+    }
+
     function renderStatsHtml(stats) {
         return stats.map(s => {
             const pct = Math.min(100, Math.round((s.value / 200) * 100));
@@ -253,11 +273,24 @@ document.addEventListener('DOMContentLoaded', () => {
         }).join('');
     }
 
-    function createPokemonCard({ displayId, artworkId, frenchName, region, description, types, stats, forms, isMega }) {
+    function renderMovesHtml(moves) {
+        if (!moves || moves.length === 0) return '';
+        return `
+            <details class="moves-accordion">
+                <summary>Attaques de base (${moves.length})</summary>
+                <div class="moves-list">
+                    ${moves.map(m => `<span class="move-badge">${m}</span>`).join('')}
+                </div>
+            </details>
+        `;
+    }
+
+    function createPokemonCard({ displayId, artworkId, frenchName, category, region, description, details, forms, isMega }) {
         const pokepediaSlug = encodeURIComponent(frenchName.replace(/ /g, '_'));
         const pokepediaUrl = `https://www.pokepedia.fr/${pokepediaSlug}`;
 
         const regionHtml = region ? `<span class="region-badge">Région : ${region}</span>` : '';
+        const categoryHtml = category ? `<span class="category-text">• ${category}</span>` : '';
         const descHtml = description ? `<p class="pokemon-desc">${description}</p>` : '';
 
         const formsHtml = forms && forms.length > 1
@@ -287,11 +320,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="pokemon-meta">
                     <p>#${displayId}</p>
                     ${regionHtml}
+                    ${categoryHtml}
                 </div>
                 ${formsHtml}
-                <div class="pokemon-types">${renderTypesHtml(types)}</div>
+                <div class="pokemon-types">${renderTypesHtml(details.types)}</div>
                 ${descHtml}
-                <div class="pokemon-stats">${renderStatsHtml(stats)}</div>
+                <div class="pokemon-moves-container">${renderMovesHtml(details.baseMoves)}</div>
+                <div class="pokemon-specs">${renderSpecsHtml(details)}</div>
+                <div class="pokemon-stats">${renderStatsHtml(details.stats)}</div>
             </div>
         `;
 
@@ -299,7 +335,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const buttons = stepDiv.querySelectorAll('.form-btn');
             const imgEl = stepDiv.querySelector('img');
             const typesEl = stepDiv.querySelector('.pokemon-types');
+            const specsEl = stepDiv.querySelector('.pokemon-specs');
             const statsEl = stepDiv.querySelector('.pokemon-stats');
+            const movesEl = stepDiv.querySelector('.pokemon-moves-container');
 
             buttons.forEach(btn => {
                 btn.addEventListener('click', async () => {
@@ -315,7 +353,9 @@ document.addEventListener('DOMContentLoaded', () => {
                         };
                     }
                     typesEl.innerHTML = renderTypesHtml(newDetails.types);
+                    specsEl.innerHTML = renderSpecsHtml(newDetails);
                     statsEl.innerHTML = renderStatsHtml(newDetails.stats);
+                    movesEl.innerHTML = renderMovesHtml(newDetails.baseMoves);
                 });
             });
         }
@@ -336,6 +376,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const frEntry = data.names.find(n => n.language.name === 'fr');
             const frenchName = frEntry ? frEntry.name : capitalizeFirstLetter(fallbackName);
 
+            const frGenus = (data.genera || []).find(g => g.language.name === 'fr');
+            const category = frGenus ? frGenus.genus : "";
+
             const frDescriptions = data.flavor_text_entries.filter(e => e.language.name === 'fr');
             const rawDesc = frDescriptions.length > 0 ? frDescriptions[frDescriptions.length - 1].flavor_text : "";
             const description = rawDesc.replace(/[\f\n\r]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -355,10 +398,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 v.pokemon && (v.is_default || !cosmeticPattern.test(v.pokemon.name))
             );
 
-            return { frenchName, description, region, megaVarieties, styleVarieties };
+            return { frenchName, category, description, region, megaVarieties, styleVarieties };
         } catch {
             return {
                 frenchName: capitalizeFirstLetter(fallbackName),
+                category: "",
                 description: "",
                 region: "",
                 megaVarieties: [],
@@ -381,12 +425,33 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const data = await fetchJsonCached(pokemonUrl);
 
+            const height = data.height ? `${(data.height / 10).toFixed(1).replace('.', ',')} m` : "—";
+            const weight = data.weight ? `${(data.weight / 10).toFixed(1).replace('.', ',')} kg` : "—";
+
             const sortedTypes = data.types.sort((a, b) => a.slot - b.slot);
-            const [types, formName] = await Promise.all([
+            const sortedAbilities = (data.abilities || []).sort((a, b) => a.slot - b.slot);
+
+            // Attacchi di base (livello <= 1 nella versione più recente del Pokémon, max 10)
+            const rawBaseMoves = [];
+            for (const m of (data.moves || [])) {
+                const details = m.version_group_details || [];
+                const latestDetail = details[details.length - 1];
+                if (latestDetail && latestDetail.move_learn_method.name === 'level-up' && latestDetail.level_learned_at <= 1) {
+                    rawBaseMoves.push(m.move);
+                }
+            }
+            const limitedBaseMoves = rawBaseMoves.slice(0, 10);
+
+            const [types, abilities, baseMoves, formName] = await Promise.all([
                 Promise.all(sortedTypes.map(async t => ({
                     key: t.type.name,
                     label: await getFrenchResourceName(t.type.url, t.type.name)
                 }))),
+                Promise.all(sortedAbilities.map(async a => ({
+                    name: await getFrenchResourceName(a.ability.url, a.ability.name),
+                    isHidden: a.is_hidden
+                }))),
+                Promise.all(limitedBaseMoves.map(m => getFrenchResourceName(m.url, m.name))),
                 data.forms && data.forms[0] ? getFrenchFormName(data.forms[0].url) : Promise.resolve("")
             ]);
 
@@ -396,9 +461,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 value: s.base_stat
             }));
 
-            return { id: data.id, types, stats, formName };
+            return { id: data.id, height, weight, types, abilities, baseMoves, stats, formName };
         } catch {
-            return { id: null, types: [], stats: [], formName: "" };
+            return { id: null, height: "—", weight: "—", types: [], abilities: [], baseMoves: [], stats: [], formName: "" };
         }
     }
 

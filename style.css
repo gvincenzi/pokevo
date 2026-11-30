@@ -656,3 +656,134 @@ footer .license {
     border-color: #0369a1;
     color: #ffffff;
 }
+
+/* Categoria accanto a numero e regione */
+.category-text {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+/* Riquadro tecnico Motismart: Taille, Poids, Talents */
+.pokemon-specs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    margin-top: 10px;
+    padding: 10px 12px;
+    background-color: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.spec-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.spec-item.spec-full {
+    grid-column: 1 / -1;
+}
+
+.spec-label {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-muted);
+}
+
+.spec-value {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text-dark);
+}
+
+.abilities-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 2px;
+}
+
+.ability-badge {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background-color: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    color: var(--text-dark);
+}
+
+.ability-badge.hidden-ability {
+    border-style: dashed;
+    border-color: #94a3b8;
+    background-color: #f1f5f9;
+    color: #475569;
+}
+
+/* Pannello apribile per gli Attacchi di base */
+.moves-accordion {
+    margin-top: 12px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    background-color: #f8fafc;
+    overflow: hidden;
+}
+
+.moves-accordion summary {
+    cursor: pointer;
+    padding: 8px 12px;
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #0369a1;
+    background-color: #f1f5f9;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    user-select: none;
+}
+
+.moves-accordion summary::-webkit-details-marker {
+    display: none;
+}
+
+.moves-accordion summary::after {
+    content: "▾";
+    font-size: 0.9rem;
+    transition: transform 0.2s ease;
+}
+
+.moves-accordion[open] summary::after {
+    transform: rotate(180deg);
+}
+
+.moves-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 12px;
+    background-color: #ffffff;
+    border-top: 1px solid #e2e8f0;
+}
+
+.move-badge {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background-color: #e0f2fe;
+    color: #075985;
+    border: 1px solid #bae6fd;
+}
