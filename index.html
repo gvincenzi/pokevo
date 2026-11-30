@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokevo - Évolutions Pokémon</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>POKEVO</h1>
+            <p>Découvrez les évolutions des Pokémon en un clic !</p>
+        </header>
+
+        <div class="search-box">
+            <input type="text" id="pokemon-input" placeholder="Ex : bulbizarre, évoli, 25..." autocomplete="off">
+            <button id="search-btn">CHERCHER</button>
+        </div>
+
+        <div id="results" class="results">
+            <!-- Les résultats apparaîtront ici -->
+        </div>
+    </div>
+
+    <footer>
+        <p>Données fournies par <a href="https://pokeapi.co/" target="_blank" rel="noopener noreferrer">PokéAPI</a></p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

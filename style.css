@@ -1,0 +1,189 @@
+:root {
+    --primary-color: #ff0000;
+    --secondary-color: #ffcc00;
+    --bg-color: #f8f8f8;
+    --text-color: #333;
+}
+
+body {
+    font-family: 'Press Start 2P', cursive;
+    margin: 0;
+    padding: 20px;
+    color: var(--text-color);
+    min-height: 100vh;
+    background-color: #1e293b;
+    background-image: 
+        radial-gradient(#334155 2px, transparent 2px),
+        radial-gradient(#334155 2px, #1e293b 2px);
+    background-size: 40px 40px;
+    background-position: 0 0, 20px 20px;
+}
+
+.container {
+    max-width: 800px;
+    margin: 0 auto;
+    background-color: rgba(255, 255, 255, 0.95);
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+h1 {
+    color: var(--primary-color);
+    font-size: 2.5rem;
+    margin: 0 0 10px 0;
+    text-shadow: 3px 3px 0 var(--secondary-color);
+}
+
+header p {
+    font-size: 0.75rem;
+    line-height: 1.5;
+}
+
+h2 {
+    font-size: 1.1rem;
+    margin-top: 0;
+}
+
+.search-box {
+    display: flex;
+    margin-bottom: 20px;
+}
+
+#pokemon-input {
+    flex: 1;
+    padding: 12px;
+    border: 2px solid #ccc;
+    border-radius: 5px 0 0 5px;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.75rem;
+}
+
+#search-btn {
+    padding: 12px 20px;
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 0 5px 5px 0;
+    cursor: pointer;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.75rem;
+    transition: background-color 0.3s;
+}
+
+#search-btn:hover {
+    background-color: #cc0000;
+}
+
+.results {
+    background-color: white;
+    border-radius: 5px;
+    padding: 15px;
+    min-height: 100px;
+}
+
+.loading, .error {
+    font-size: 0.75rem;
+    line-height: 1.6;
+}
+
+.error {
+    color: #cc0000;
+}
+
+.evolution-chain {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.evolution-step {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background-color: #f9fafb;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+.evolution-step img {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: 3px solid var(--primary-color);
+    background-color: white;
+    object-fit: cover;
+}
+
+.evolution-info {
+    flex: 1;
+}
+
+.evolution-info h3 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.evolution-info h3 a {
+    color: var(--primary-color);
+    text-decoration: none;
+    transition: opacity 0.2s;
+}
+
+.evolution-info h3 a:hover {
+    text-decoration: underline;
+    opacity: 0.8;
+}
+
+.evolution-info p {
+    margin: 8px 0 0 0;
+    color: var(--text-color);
+    font-size: 0.75rem;
+}
+
+.evolution-arrow {
+    text-align: center;
+    font-size: 1.5rem;
+    color: var(--primary-color);
+    margin: 5px 0;
+}
+
+.evolution-condition {
+    background-color: var(--secondary-color);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.65rem;
+    color: black;
+    display: inline-block;
+    margin-left: 10px;
+    vertical-align: middle;
+    font-family: 'Press Start 2P', cursive;
+}
+
+footer {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 0.7rem;
+    color: #ffffff;
+}
+
+footer a {
+    color: var(--secondary-color);
+    text-decoration: none;
+}
+
+footer a:hover {
+    text-decoration: underline;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
