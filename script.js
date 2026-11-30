@@ -211,6 +211,35 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
+        // Formes Gigamax éventuelles
+        if (speciesInfo.gmaxVarieties.length > 0) {
+            for (const gmaxVariety of speciesInfo.gmaxVarieties) {
+                const arrowDiv = document.createElement('div');
+                arrowDiv.className = 'evolution-arrow';
+                arrowDiv.innerHTML = '↓<span class="evolution-condition gmax-condition">Gigamax</span>';
+                container.appendChild(arrowDiv);
+
+                const gmaxDetails = await getPokemonDetails(gmaxVariety.pokemon.url);
+                const gmaxName = `${speciesInfo.frenchName} Gigamax`;
+
+                const gmaxCard = createPokemonCard({
+                    displayId: speciesId,
+                    artworkId: gmaxDetails.id,
+                    frenchName: gmaxName,
+                    category: speciesInfo.category,
+                    region: speciesInfo.region,
+                    description: "",
+                    details: gmaxDetails,
+                    forms: [],
+                    isMega: false,
+                    isGmax: true
+                });
+
+                container.appendChild(gmaxCard);
+            }
+        }
+
+
         // Évolutions suivantes
         if (evolutionStep.evolves_to.length > 0) {
             for (const evolution of evolutionStep.evolves_to) {
@@ -289,7 +318,7 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
     }
 
-    function createPokemonCard({ displayId, artworkId, frenchName, category, region, description, details, forms, isMega }) {
+    function createPokemonCard({ displayId, artworkId, frenchName, category, region, description, details, forms, isMega, isGmax = false }) {
         const pokepediaSlug = encodeURIComponent(frenchName.replace(/ /g, '_'));
         const pokepediaUrl = `https://www.pokepedia.fr/${pokepediaSlug}`;
 
@@ -308,7 +337,7 @@ document.addEventListener('DOMContentLoaded', () => {
             : '';
 
         const stepDiv = document.createElement('div');
-        stepDiv.className = `evolution-step${isMega ? ' mega-step' : ''}`;
+        stepDiv.className = `evolution-step${isMega ? ' mega-step' : ''}${isGmax ? ' gmax-step' : ''}`;
 
         stepDiv.innerHTML = `
             <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${artworkId}.png"
@@ -396,13 +425,17 @@ document.addEventListener('DOMContentLoaded', () => {
             const megaVarieties = varieties.filter(v =>
                 v.pokemon && v.pokemon.name.includes('-mega')
             );
+            const gmaxVarieties = varieties.filter(v =>
+                v.pokemon && v.pokemon.name.endsWith('-gmax')
+            );
+
 
             const cosmeticPattern = /-mega|-gmax$|-totem|-cap$|-starter|-cosplay|-rock-star|-belle|-pop-star|-phd|-libre/;
             const styleVarieties = varieties.filter(v =>
                 v.pokemon && (v.is_default || !cosmeticPattern.test(v.pokemon.name))
             );
 
-            return { frenchName, category, description, region, megaVarieties, styleVarieties };
+            return { frenchName, category, description, region, megaVarieties, gmaxVarieties, styleVarieties };
         } catch {
             return {
                 frenchName: capitalizeFirstLetter(fallbackName),
@@ -410,6 +443,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 description: "",
                 region: "",
                 megaVarieties: [],
+                gmaxVarieties: [],
                 styleVarieties: []
             };
         }
