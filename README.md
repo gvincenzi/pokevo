@@ -57,9 +57,9 @@ pokevo/
 
 ---
 
-## 👤 Auteur et Licence
+## 👤 Auteurs et Licence
 
-Créé par **Giuseppe Vincenzi**.
+Créé par **Giuseppe Vincenzi** et **Liam Vincenzi**.
 
 Ce projet est **libre et open source**, distribué sous licence **MIT**.  
 Tout le monde est libre d'utiliser cette application web ainsi que son code source librement (voir le fichier `LICENSE` pour plus de détails).

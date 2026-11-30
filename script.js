@@ -2,6 +2,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const searchBtn = document.getElementById('search-btn');
     const pokemonInput = document.getElementById('pokemon-input');
     let frenchPokemonIndex = null;
+    const resourceCache = new Map();
+
+    const statLabelsFr = {
+        "hp": "PV",
+        "attack": "Attaque",
+        "defense": "Défense",
+        "special-attack": "Atq. Spé",
+        "special-defense": "Déf. Spé",
+        "speed": "Vitesse"
+    };
 
     searchBtn.addEventListener('click', () => {
         const query = pokemonInput.value.trim();
@@ -21,6 +31,15 @@ document.addEventListener('DOMContentLoaded', () => {
             .toLowerCase()
             .normalize("NFD")
             .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    async function fetchJsonCached(url) {
+        if (resourceCache.has(url)) return resourceCache.get(url);
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`Erreur HTTP ${res.status}`);
+        const data = await res.json();
+        resourceCache.set(url, data);
+        return data;
     }
 
     async function loadFrenchIndex() {
@@ -94,7 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (error) {
             resultsDiv.innerHTML = `
                 <p class="error">
-                    Erreur : ${error.message}.<br><br>
+                    Bzzzt ?! Erreur : ${error.message}.<br><br>
                     Essayez avec un nom français (ex : bulbizarre, évoli, dracaufeu), anglais ou un numéro Pokédex (ex : 25).
                 </p>
             `;
@@ -113,41 +132,85 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function processEvolutionStep(evolutionStep, container) {
-        const pokemonId = getPokemonIdFromUrl(evolutionStep.species.url);
+        const speciesId = getIdFromUrl(evolutionStep.species.url);
 
-        const [frenchName, types] = await Promise.all([
-            getFrenchSpeciesName(evolutionStep.species.url, evolutionStep.species.name),
-            getPokemonTypes(pokemonId)
+        const [speciesInfo, pokemonDetails] = await Promise.all([
+            getSpeciesDetails(evolutionStep.species.url, evolutionStep.species.name),
+            getPokemonDetails(`https://pokeapi.co/api/v2/pokemon/${speciesId}`)
         ]);
 
-        const pokepediaSlug = encodeURIComponent(frenchName.replace(/ /g, '_'));
-        const pokepediaUrl = `https://www.pokepedia.fr/${pokepediaSlug}`;
+                // Si le Pokémon possède plusieurs styles/formes (ex : Plumeline, Zygarde)
+        let formsList = [];
+        if (speciesInfo.styleVarieties.length > 1) {
+            const rawForms = await Promise.all(
+                speciesInfo.styleVarieties.map(async v => {
+                    const details = await getPokemonDetails(v.pokemon.url);
+                    return {
+                        url: v.pokemon.url,
+                        isDefault: v.is_default,
+                        label: details.formName || (v.is_default ? "Forme normale" : capitalizeFirstLetter(v.pokemon.name))
+                    };
+                })
+            );
 
-        const typesHtml = types.map(t =>
-            `<span class="type-badge type-${t.key}">${t.label}</span>`
-        ).join('');
+            // Supprime les doublons (en gardant la forme par défaut si présente)
+            const uniqueMap = new Map();
+            for (const form of rawForms) {
+                const existing = uniqueMap.get(form.label);
+                if (!existing || form.isDefault) {
+                    uniqueMap.set(form.label, form);
+                }
+            }
 
-        const stepDiv = document.createElement('div');
-        stepDiv.className = 'evolution-step';
+            // Trie naturellement (ex : 10 % -> 50 % -> Parfaite)
+            formsList = Array.from(uniqueMap.values()).sort((a, b) =>
+                a.label.localeCompare(b.label, 'fr', { numeric: true, sensitivity: 'base' })
+            );
+        }
 
-        stepDiv.innerHTML = `
-            <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${pokemonId}.png"
-                 alt="${frenchName}"
-                 onerror="this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemonId}.png'">
 
-            <div class="evolution-info">
-                <h3>
-                    <a href="${pokepediaUrl}" target="_blank" rel="noopener noreferrer" title="Voir sur Poképédia">
-                        ${frenchName} ↗
-                    </a>
-                </h3>
-                <p>#${pokemonId}</p>
-                <div class="pokemon-types">${typesHtml}</div>
-            </div>
-        `;
+        const stepCard = createPokemonCard({
+            displayId: speciesId,
+            artworkId: pokemonDetails.id || speciesId,
+            frenchName: speciesInfo.frenchName,
+            region: speciesInfo.region,
+            description: speciesInfo.description,
+            types: pokemonDetails.types,
+            stats: pokemonDetails.stats,
+            forms: formsList,
+            isMega: false
+        });
 
-        container.appendChild(stepDiv);
+        container.appendChild(stepCard);
 
+        // Méga-Évolutions éventuelles
+        if (speciesInfo.megaVarieties.length > 0) {
+            for (const megaVariety of speciesInfo.megaVarieties) {
+                const arrowDiv = document.createElement('div');
+                arrowDiv.className = 'evolution-arrow';
+                arrowDiv.innerHTML = '↓<span class="evolution-condition mega-condition">Méga-Évolution</span>';
+                container.appendChild(arrowDiv);
+
+                const megaDetails = await getPokemonDetails(megaVariety.pokemon.url);
+                const megaName = formatMegaName(speciesInfo.frenchName, megaVariety.pokemon.name);
+
+                const megaCard = createPokemonCard({
+                    displayId: speciesId,
+                    artworkId: megaDetails.id,
+                    frenchName: megaName,
+                    region: speciesInfo.region,
+                    description: "",
+                    types: megaDetails.types,
+                    stats: megaDetails.stats,
+                    forms: [],
+                    isMega: true
+                });
+
+                container.appendChild(megaCard);
+            }
+        }
+
+        // Évolutions suivantes
         if (evolutionStep.evolves_to.length > 0) {
             for (const evolution of evolutionStep.evolves_to) {
                 const arrowDiv = document.createElement('div');
@@ -168,39 +231,191 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    async function getPokemonTypes(pokemonId) {
-        try {
-            const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${pokemonId}`);
-            if (!res.ok) return [];
-            const data = await res.json();
+    function renderTypesHtml(types) {
+        return types.map(t =>
+            `<span class="type-badge type-${t.key}">${t.label}</span>`
+        ).join('');
+    }
 
-            const sortedTypes = data.types.sort((a, b) => a.slot - b.slot);
-            return await Promise.all(
-                sortedTypes.map(async t => ({
-                    key: t.type.name,
-                    label: await getFrenchResourceName(t.type.url, t.type.name)
-                }))
+    function renderStatsHtml(stats) {
+        return stats.map(s => {
+            const pct = Math.min(100, Math.round((s.value / 200) * 100));
+            const barClass = s.value >= 130 ? 'ultra' : (s.value >= 95 ? 'high' : '');
+            return `
+                <div class="stat-row">
+                    <span class="stat-label">${s.label}</span>
+                    <span class="stat-value">${s.value}</span>
+                    <div class="stat-bar-bg">
+                        <div class="stat-bar-fill ${barClass}" style="width: ${pct}%;"></div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function createPokemonCard({ displayId, artworkId, frenchName, region, description, types, stats, forms, isMega }) {
+        const pokepediaSlug = encodeURIComponent(frenchName.replace(/ /g, '_'));
+        const pokepediaUrl = `https://www.pokepedia.fr/${pokepediaSlug}`;
+
+        const regionHtml = region ? `<span class="region-badge">Région : ${region}</span>` : '';
+        const descHtml = description ? `<p class="pokemon-desc">${description}</p>` : '';
+
+        const formsHtml = forms && forms.length > 1
+            ? `<div class="pokemon-forms">
+                ${forms.map(f => `
+                    <button type="button" class="form-btn${f.isDefault ? ' active' : ''}" data-url="${f.url}">
+                        ${f.label}
+                    </button>
+                `).join('')}
+               </div>`
+            : '';
+
+        const stepDiv = document.createElement('div');
+        stepDiv.className = `evolution-step${isMega ? ' mega-step' : ''}`;
+
+        stepDiv.innerHTML = `
+            <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${artworkId}.png"
+                 alt="${frenchName}"
+                 onerror="this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${artworkId}.png'">
+
+            <div class="evolution-info">
+                <h3>
+                    <a href="${pokepediaUrl}" target="_blank" rel="noopener noreferrer" title="Voir sur Poképédia">
+                        ${frenchName} ↗
+                    </a>
+                </h3>
+                <div class="pokemon-meta">
+                    <p>#${displayId}</p>
+                    ${regionHtml}
+                </div>
+                ${formsHtml}
+                <div class="pokemon-types">${renderTypesHtml(types)}</div>
+                ${descHtml}
+                <div class="pokemon-stats">${renderStatsHtml(stats)}</div>
+            </div>
+        `;
+
+        if (forms && forms.length > 1) {
+            const buttons = stepDiv.querySelectorAll('.form-btn');
+            const imgEl = stepDiv.querySelector('img');
+            const typesEl = stepDiv.querySelector('.pokemon-types');
+            const statsEl = stepDiv.querySelector('.pokemon-stats');
+
+            buttons.forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    if (btn.classList.contains('active')) return;
+                    buttons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    const newDetails = await getPokemonDetails(btn.dataset.url);
+                    if (newDetails.id) {
+                        imgEl.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${newDetails.id}.png`;
+                        imgEl.onerror = () => {
+                            imgEl.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${newDetails.id}.png`;
+                        };
+                    }
+                    typesEl.innerHTML = renderTypesHtml(newDetails.types);
+                    statsEl.innerHTML = renderStatsHtml(newDetails.stats);
+                });
+            });
+        }
+
+        return stepDiv;
+    }
+
+    function formatMegaName(baseFrenchName, apiVarietyName) {
+        if (apiVarietyName.endsWith('-mega-x')) return `Méga-${baseFrenchName} X`;
+        if (apiVarietyName.endsWith('-mega-y')) return `Méga-${baseFrenchName} Y`;
+        return `Méga-${baseFrenchName}`;
+    }
+
+    async function getSpeciesDetails(speciesUrl, fallbackName) {
+        try {
+            const data = await fetchJsonCached(speciesUrl);
+
+            const frEntry = data.names.find(n => n.language.name === 'fr');
+            const frenchName = frEntry ? frEntry.name : capitalizeFirstLetter(fallbackName);
+
+            const frDescriptions = data.flavor_text_entries.filter(e => e.language.name === 'fr');
+            const rawDesc = frDescriptions.length > 0 ? frDescriptions[frDescriptions.length - 1].flavor_text : "";
+            const description = rawDesc.replace(/[\f\n\r]+/g, ' ').replace(/\s+/g, ' ').trim();
+
+            let region = "";
+            if (data.generation && data.generation.url) {
+                region = await getFrenchRegionFromGeneration(data.generation.url);
+            }
+
+            const varieties = data.varieties || [];
+            const megaVarieties = varieties.filter(v =>
+                v.pokemon && v.pokemon.name.includes('-mega')
             );
+
+            const cosmeticPattern = /-mega|-gmax$|-totem|-cap$|-starter|-cosplay|-rock-star|-belle|-pop-star|-phd|-libre/;
+            const styleVarieties = varieties.filter(v =>
+                v.pokemon && (v.is_default || !cosmeticPattern.test(v.pokemon.name))
+            );
+
+            return { frenchName, description, region, megaVarieties, styleVarieties };
         } catch {
-            return [];
+            return {
+                frenchName: capitalizeFirstLetter(fallbackName),
+                description: "",
+                region: "",
+                megaVarieties: [],
+                styleVarieties: []
+            };
         }
     }
 
-    async function getFrenchSpeciesName(speciesUrl, fallbackName) {
+    async function getFrenchRegionFromGeneration(generationUrl) {
         try {
-            const res = await fetch(speciesUrl);
-            const data = await res.json();
-            const frEntry = data.names.find(n => n.language.name === 'fr');
-            return frEntry ? frEntry.name : capitalizeFirstLetter(fallbackName);
+            const genData = await fetchJsonCached(generationUrl);
+            if (!genData.main_region) return "";
+            return await getFrenchResourceName(genData.main_region.url, genData.main_region.name);
         } catch {
-            return capitalizeFirstLetter(fallbackName);
+            return "";
+        }
+    }
+
+    async function getPokemonDetails(pokemonUrl) {
+        try {
+            const data = await fetchJsonCached(pokemonUrl);
+
+            const sortedTypes = data.types.sort((a, b) => a.slot - b.slot);
+            const [types, formName] = await Promise.all([
+                Promise.all(sortedTypes.map(async t => ({
+                    key: t.type.name,
+                    label: await getFrenchResourceName(t.type.url, t.type.name)
+                }))),
+                data.forms && data.forms[0] ? getFrenchFormName(data.forms[0].url) : Promise.resolve("")
+            ]);
+
+            const stats = data.stats.map(s => ({
+                key: s.stat.name,
+                label: statLabelsFr[s.stat.name] || s.stat.name,
+                value: s.base_stat
+            }));
+
+            return { id: data.id, types, stats, formName };
+        } catch {
+            return { id: null, types: [], stats: [], formName: "" };
+        }
+    }
+
+    async function getFrenchFormName(formUrl) {
+        try {
+            const data = await fetchJsonCached(formUrl);
+            const frForm = (data.form_names || []).find(n => n.language.name === 'fr');
+            if (frForm && frForm.name) return frForm.name;
+            return data.form_name ? capitalizeFirstLetter(data.form_name.replace(/-/g, ' ')) : "";
+        } catch {
+            return "";
         }
     }
 
     async function getFrenchResourceName(url, fallbackName) {
         try {
-            const res = await fetch(url);
-            const data = await res.json();
+            const data = await fetchJsonCached(url);
             const frEntry = data.names.find(n => n.language.name === 'fr');
             return frEntry ? frEntry.name : capitalizeFirstLetter(fallbackName.replace(/-/g, ' '));
         } catch {
@@ -208,7 +423,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function getPokemonIdFromUrl(url) {
+    function getIdFromUrl(url) {
         const parts = url.split('/');
         return parts[parts.length - 2];
     }
