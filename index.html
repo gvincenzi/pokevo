@@ -33,7 +33,10 @@
             </header>
 
             <div class="search-box">
-                <input type="text" id="pokemon-input" placeholder="Ex : bulbizarre, évoli, 25..." autocomplete="off">
+                <div class="input-wrapper">
+                    <input type="text" id="pokemon-input" placeholder="Ex : bulbizarre, évoli, 25..." autocomplete="off">
+                    <ul id="autocomplete-list" class="autocomplete-list" hidden></ul>
+                </div>
                 <button id="search-btn">CHERCHER</button>
             </div>
 

@@ -1,7 +1,12 @@
 document.addEventListener('DOMContentLoaded', () => {
     const searchBtn = document.getElementById('search-btn');
     const pokemonInput = document.getElementById('pokemon-input');
+    const autocompleteList = document.getElementById('autocomplete-list');
+
+    let frenchPokemonList = null;
     let frenchPokemonIndex = null;
+    let activeSuggestionIndex = -1;
+    let currentSuggestions = [];
     const resourceCache = new Map();
 
     const statLabelsFr = {
@@ -13,17 +18,120 @@ document.addEventListener('DOMContentLoaded', () => {
         "speed": "Vitesse"
     };
 
+    // Précharge l'index français en arrière-plan pour un autocomplete instantané
+    loadFrenchData();
+
     searchBtn.addEventListener('click', () => {
         const query = pokemonInput.value.trim();
+        closeAutocomplete();
         if (query) searchPokemon(query);
     });
 
-    pokemonInput.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') {
-            const query = pokemonInput.value.trim();
-            if (query) searchPokemon(query);
+    pokemonInput.addEventListener('input', async () => {
+        const cleanVal = normalizeText(pokemonInput.value);
+        if (cleanVal.length < 2 || /^\d+$/.test(cleanVal)) {
+            closeAutocomplete();
+            return;
+        }
+
+        const { list } = await loadFrenchData();
+        const matches = list
+            .filter(item => item.norm.includes(cleanVal))
+            .sort((a, b) => {
+                const aStarts = a.norm.startsWith(cleanVal);
+                const bStarts = b.norm.startsWith(cleanVal);
+                if (aStarts !== bStarts) return aStarts ? -1 : 1;
+                return a.name.localeCompare(b.name, 'fr');
+            })
+            .slice(0, 6);
+
+        renderAutocomplete(matches);
+    });
+
+    pokemonInput.addEventListener('keydown', (e) => {
+        if (autocompleteList.hidden || currentSuggestions.length === 0) {
+            if (e.key === 'Enter') {
+                const query = pokemonInput.value.trim();
+                closeAutocomplete();
+                if (query) searchPokemon(query);
+            }
+            return;
+        }
+
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            activeSuggestionIndex = (activeSuggestionIndex + 1) % currentSuggestions.length;
+            updateActiveSuggestion();
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            activeSuggestionIndex = (activeSuggestionIndex - 1 + currentSuggestions.length) % currentSuggestions.length;
+            updateActiveSuggestion();
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (activeSuggestionIndex >= 0 && currentSuggestions[activeSuggestionIndex]) {
+                selectSuggestion(currentSuggestions[activeSuggestionIndex]);
+            } else {
+                const query = pokemonInput.value.trim();
+                closeAutocomplete();
+                if (query) searchPokemon(query);
+            }
+        } else if (e.key === 'Escape') {
+            closeAutocomplete();
         }
     });
+
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.input-wrapper')) {
+            closeAutocomplete();
+        }
+    });
+
+    function renderAutocomplete(matches) {
+        currentSuggestions = matches;
+        activeSuggestionIndex = -1;
+
+        if (matches.length === 0) {
+            closeAutocomplete();
+            return;
+        }
+
+        autocompleteList.innerHTML = matches.map((item, idx) => `
+            <li class="autocomplete-item" data-index="${idx}">
+                <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${item.id}.png" alt="${item.name}">
+                <span class="autocomplete-name">${item.name}</span>
+                <span class="autocomplete-id">#${item.id}</span>
+            </li>
+        `).join('');
+
+        autocompleteList.querySelectorAll('.autocomplete-item').forEach(li => {
+            li.addEventListener('click', () => {
+                const item = currentSuggestions[Number(li.dataset.index)];
+                if (item) selectSuggestion(item);
+            });
+        });
+
+        autocompleteList.hidden = false;
+    }
+
+    function updateActiveSuggestion() {
+        const items = autocompleteList.querySelectorAll('.autocomplete-item');
+        items.forEach((el, idx) => {
+            el.classList.toggle('active', idx === activeSuggestionIndex);
+        });
+    }
+
+    function selectSuggestion(item) {
+        pokemonInput.value = item.name;
+        closeAutocomplete();
+        searchPokemon(item.id);
+    }
+
+    function closeAutocomplete() {
+        autocompleteList.hidden = true;
+        autocompleteList.innerHTML = '';
+        currentSuggestions = [];
+        activeSuggestionIndex = -1;
+    }
 
     function normalizeText(text) {
         return text
@@ -42,13 +150,26 @@ document.addEventListener('DOMContentLoaded', () => {
         return data;
     }
 
-    async function loadFrenchIndex() {
-        if (frenchPokemonIndex) return frenchPokemonIndex;
+    async function loadFrenchData() {
+        if (frenchPokemonList && frenchPokemonIndex) {
+            return { list: frenchPokemonList, index: frenchPokemonIndex };
+        }
 
-        const cached = localStorage.getItem('pokevo_fr_index_v2');
-        if (cached) {
-            frenchPokemonIndex = JSON.parse(cached);
-            return frenchPokemonIndex;
+        try {
+            const cached = localStorage.getItem('pokevo_fr_list_v1');
+            if (cached) {
+                const parsed = JSON.parse(cached);
+                if (Array.isArray(parsed) && parsed.length > 100) {
+                    frenchPokemonList = parsed;
+                    frenchPokemonIndex = {};
+                    for (const item of parsed) {
+                        frenchPokemonIndex[item.norm] = item.id;
+                    }
+                    return { list: frenchPokemonList, index: frenchPokemonIndex };
+                }
+            }
+        } catch {
+            // Ignore les erreurs localStorage
         }
 
         try {
@@ -57,6 +178,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const csvText = await response.text();
             const lines = csvText.split('\n');
+            const list = [];
             const index = {};
 
             for (const line of lines) {
@@ -64,18 +186,25 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (match) {
                     const id = match[1];
                     const name = match[2].replace(/^"|"$/g, '').trim();
-                    index[normalizeText(name)] = id;
+                    const norm = normalizeText(name);
+                    list.push({ id, name, norm });
+                    index[norm] = id;
                 }
             }
 
-            if (Object.keys(index).length > 0) {
+            if (list.length > 0) {
+                frenchPokemonList = list;
                 frenchPokemonIndex = index;
-                localStorage.setItem('pokevo_fr_index_v2', JSON.stringify(index));
+                try {
+                    localStorage.setItem('pokevo_fr_list_v1', JSON.stringify(list));
+                } catch {
+                    // Ignore si localStorage est plein ou bloqué
+                }
             }
-            return index;
+            return { list, index };
         } catch (err) {
             console.error("Erreur index français :", err);
-            return {};
+            return { list: [], index: {} };
         }
     }
 
@@ -88,14 +217,14 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
         `;
 
-        const cleanInput = normalizeText(rawInput);
+        const cleanInput = normalizeText(String(rawInput));
         const minScanTime = new Promise(resolve => setTimeout(resolve, 600));
 
         try {
             let speciesIdOrName = cleanInput;
 
             if (!/^\d+$/.test(cleanInput)) {
-                const index = await loadFrenchIndex();
+                const { index } = await loadFrenchData();
                 if (index[cleanInput]) {
                     speciesIdOrName = index[cleanInput];
                 }
@@ -108,7 +237,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const evolutionResponse = await fetch(species.evolution_chain.url);
             const evolutionData = await evolutionResponse.json();
 
-            await minScanTime;
             await displayEvolutionChain(evolutionData.chain, minScanTime);
         } catch (error) {
             resultsDiv.innerHTML = `
@@ -134,7 +262,6 @@ document.addEventListener('DOMContentLoaded', () => {
         resultsDiv.appendChild(chainDiv);
     }
 
-
     async function processEvolutionStep(evolutionStep, container) {
         const speciesId = getIdFromUrl(evolutionStep.species.url);
 
@@ -143,7 +270,6 @@ document.addEventListener('DOMContentLoaded', () => {
             getPokemonDetails(`https://pokeapi.co/api/v2/pokemon/${speciesId}`)
         ]);
 
-        // Si le Pokémon possède plusieurs styles/formes (ex : Plumeline, Zygarde)
         let formsList = [];
         if (speciesInfo.styleVarieties.length > 1) {
             const rawForms = await Promise.all(
@@ -179,7 +305,8 @@ document.addEventListener('DOMContentLoaded', () => {
             description: speciesInfo.description,
             details: pokemonDetails,
             forms: formsList,
-            isMega: false
+            isMega: false,
+            isGmax: false
         });
 
         container.appendChild(stepCard);
@@ -204,7 +331,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     description: "",
                     details: megaDetails,
                     forms: [],
-                    isMega: true
+                    isMega: true,
+                    isGmax: false
                 });
 
                 container.appendChild(megaCard);
@@ -238,7 +366,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 container.appendChild(gmaxCard);
             }
         }
-
 
         // Évolutions suivantes
         if (evolutionStep.evolves_to.length > 0) {
@@ -429,7 +556,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 v.pokemon && v.pokemon.name.endsWith('-gmax')
             );
 
-
             const cosmeticPattern = /-mega|-gmax$|-totem|-cap$|-starter|-cosplay|-rock-star|-belle|-pop-star|-phd|-libre/;
             const styleVarieties = varieties.filter(v =>
                 v.pokemon && (v.is_default || !cosmeticPattern.test(v.pokemon.name))
@@ -469,7 +595,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const sortedTypes = data.types.sort((a, b) => a.slot - b.slot);
             const sortedAbilities = (data.abilities || []).sort((a, b) => a.slot - b.slot);
 
-            // Attacchi di base (livello <= 1 nella versione più recente del Pokémon, max 10)
             const rawBaseMoves = [];
             for (const m of (data.moves || [])) {
                 const details = m.version_group_details || [];
