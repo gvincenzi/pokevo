@@ -109,7 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const evolutionData = await evolutionResponse.json();
 
             await minScanTime;
-            await displayEvolutionChain(evolutionData.chain);
+            await displayEvolutionChain(evolutionData.chain, minScanTime);
         } catch (error) {
             resultsDiv.innerHTML = `
                 <p class="error">
@@ -120,16 +120,20 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    async function displayEvolutionChain(chain) {
-        const resultsDiv = document.getElementById('results');
-        resultsDiv.innerHTML = "<h2>Chaîne d'évolution</h2>";
-
+    async function displayEvolutionChain(chain, minScanTime) {
         const chainDiv = document.createElement('div');
         chainDiv.className = 'evolution-chain';
 
-        await processEvolutionStep(chain, chainDiv);
+        await Promise.all([
+            processEvolutionStep(chain, chainDiv),
+            minScanTime
+        ]);
+
+        const resultsDiv = document.getElementById('results');
+        resultsDiv.innerHTML = "<h2>Chaîne d'évolution</h2>";
         resultsDiv.appendChild(chainDiv);
     }
+
 
     async function processEvolutionStep(evolutionStep, container) {
         const speciesId = getIdFromUrl(evolutionStep.species.url);
