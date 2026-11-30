@@ -2,6 +2,8 @@
 
 **Pokevo** est une application web légère et rapide qui permet de découvrir en un clic la chaîne d'évolution complète d'un Pokémon, ses conditions d'évolution (niveau, pierre, échange, bonheur, etc.) ainsi qu'un accès direct à sa fiche sur **Poképédia**.
 
+🌐 **Démo en ligne** : [https://gvincenzi.github.io/pokevo/](https://gvincenzi.github.io/pokevo/)
+
 ---
 
 ## ✨ Fonctionnalités
@@ -52,12 +54,6 @@ pokevo/
 
 - Données et illustrations fournies par [PokéAPI](https://pokeapi.co/).
 - Liens encyclopédiques vers [Poképédia](https://www.pokepedia.fr/).
-
----
-
-## 🏛️ Hébergement
-
-Site hébergé par l'association culturelle **InMediart**.
 
 ---
 
