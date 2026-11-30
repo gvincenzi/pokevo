@@ -424,12 +424,14 @@ footer .license {
 @media (max-width: 600px) {
     body {
         padding: 6px;
+        padding-top: calc(8px + env(safe-area-inset-top));
+        padding-bottom: calc(10px + env(safe-area-inset-bottom));
         background-color: var(--dex-red-dark);
         background-image: none;
     }
 
     .pokedex-shell {
-        min-height: calc(100dvh - 12px);
+        min-height: calc(100dvh - 18px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
         display: flex;
         flex-direction: column;
         padding: 10px;
