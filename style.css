@@ -951,3 +951,218 @@ footer .license {
     background-color: var(--dex-red-dark);
     transform: scale(1.08);
 }
+
+/* Vista ad albero dell'evoluzione */
+.evo-tree-box {
+    background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+    border: 1.5px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 14px 12px;
+    margin-bottom: 18px;
+    overflow-x: auto;
+}
+
+.evo-tree-title {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #0369a1;
+    margin: 0 0 12px 0;
+}
+
+.evo-tree {
+    display: flex;
+    justify-content: center;
+    min-width: 100%;
+    padding: 4px 0;
+}
+
+.tree-branch {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+/* Colonna verticale: Pokémon principale + eventuali Mega/Gigamax sotto */
+.tree-stage-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.tree-specials {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.tree-special-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.tree-children {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.tree-child-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.tree-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 7px 8px;
+    width: 96px;
+    background-color: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tree-node:hover {
+    transform: translateY(-2px);
+    border-color: var(--rotom-cyan);
+    box-shadow: 0 4px 10px rgba(14, 165, 233, 0.2);
+}
+
+.tree-node.is-mega {
+    border-color: #c084fc;
+    background-color: #faf5ff;
+}
+
+.tree-node.is-gmax {
+    border-color: #fb7185;
+    background-color: #fff1f2;
+}
+
+.tree-node img {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+}
+
+.tree-node-name {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    line-height: 1.2;
+    word-break: break-word;
+}
+
+/* Connettore orizzontale tra stadi evolutivi */
+.tree-connector {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 52px;
+    margin-top: 22px;
+}
+
+/* Connettore verticale per Mega / Gigamax */
+.tree-connector-vertical {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.tree-arrow {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--dex-red);
+    line-height: 1;
+}
+
+.tree-cond {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.63rem;
+    font-weight: 600;
+    color: #92400e;
+    background-color: #fef3c7;
+    border: 1px solid #f59e0b;
+    padding: 2px 6px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.tree-cond.is-mega {
+    color: #6b21a8;
+    background-color: #f3e8ff;
+    border-color: #a855f7;
+}
+
+.tree-cond.is-gmax {
+    color: #9f1239;
+    background-color: #ffe4e6;
+    border-color: #e11d48;
+}
+
+/* Albero compatto in verticale su smartphone */
+@media (max-width: 600px) {
+    .evo-tree {
+        justify-content: flex-start;
+    }
+
+    .tree-branch {
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+    }
+
+    .tree-child-row {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .tree-children {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .tree-connector {
+        margin-top: 0;
+        min-width: auto;
+    }
+
+    .tree-connector .tree-arrow {
+        transform: rotate(90deg);
+        display: inline-block;
+    }
+
+    .tree-specials {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}
+
+/* Evidenziazione momentanea della card quando clicchi un nodo dell'albero */
+.evolution-step.highlight-flash {
+    animation: cardFlash 1.1s ease-out;
+}
+
+@keyframes cardFlash {
+    0%   { box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.85); }
+    100% { box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05); }
+}

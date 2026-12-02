@@ -276,18 +276,123 @@ document.addEventListener('DOMContentLoaded', () => {
     async function displayEvolutionChain(chain, minScanTime) {
         const chainDiv = document.createElement('div');
         chainDiv.className = 'evolution-chain';
+        const treeData = { root: null };
 
         await Promise.all([
-            processEvolutionStep(chain, chainDiv),
+            processEvolutionStep(chain, chainDiv, treeData),
             minScanTime
         ]);
 
         const resultsDiv = document.getElementById('results');
         resultsDiv.innerHTML = "<h2>Chaîne d'évolution</h2>";
+
+        if (treeData.root) {
+            resultsDiv.appendChild(renderEvolutionTree(treeData.root));
+        }
+
         resultsDiv.appendChild(chainDiv);
     }
 
-    async function processEvolutionStep(evolutionStep, container) {
+    function renderEvolutionTree(rootNode) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'evo-tree-box';
+        wrapper.innerHTML = '<p class="evo-tree-title">Arbre d\'évolution (cliquez sur un Pokémon)</p>';
+
+        const treeContainer = document.createElement('div');
+        treeContainer.className = 'evo-tree';
+
+        function createNodeButton(node) {
+            const nodeBtn = document.createElement('button');
+            nodeBtn.type = 'button';
+            nodeBtn.className = `tree-node${node.isMega ? ' is-mega' : ''}${node.isGmax ? ' is-gmax' : ''}`;
+            nodeBtn.innerHTML = `
+                <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${node.artworkId}.png"
+                     alt="${node.name}"
+                     onerror="this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${node.artworkId}.png'">
+                <span class="tree-node-name">${node.name}</span>
+            `;
+
+            nodeBtn.addEventListener('click', () => {
+                const targetCard = document.getElementById(node.cardId);
+                if (targetCard) {
+                    targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    targetCard.classList.remove('highlight-flash');
+                    void targetCard.offsetWidth;
+                    targetCard.classList.add('highlight-flash');
+                }
+            });
+
+            return nodeBtn;
+        }
+
+        function buildBranch(node) {
+            const branch = document.createElement('div');
+            branch.className = 'tree-branch';
+
+            const stageCol = document.createElement('div');
+            stageCol.className = 'tree-stage-col';
+            stageCol.appendChild(createNodeButton(node));
+
+            // Mega e Gigamax posizionati sotto al Pokémon
+            if (node.specials && node.specials.length > 0) {
+                const specialsDiv = document.createElement('div');
+                specialsDiv.className = 'tree-specials';
+
+                for (const spec of node.specials) {
+                    const specItem = document.createElement('div');
+                    specItem.className = 'tree-special-item';
+
+                    const condClass = spec.isMega ? ' is-mega' : (spec.isGmax ? ' is-gmax' : '');
+                    const vConn = document.createElement('div');
+                    vConn.className = 'tree-connector-vertical';
+                    vConn.innerHTML = `
+                        <span class="tree-arrow">↓</span>
+                        <span class="tree-cond${condClass}">${spec.condition}</span>
+                    `;
+
+                    specItem.appendChild(vConn);
+                    specItem.appendChild(createNodeButton(spec.node));
+                    specialsDiv.appendChild(specItem);
+                }
+
+                stageCol.appendChild(specialsDiv);
+            }
+
+            branch.appendChild(stageCol);
+
+            // Evoluzioni successive verso destra
+            if (node.children && node.children.length > 0) {
+                const childrenCol = document.createElement('div');
+                childrenCol.className = 'tree-children';
+
+                for (const edge of node.children) {
+                    const row = document.createElement('div');
+                    row.className = 'tree-child-row';
+
+                    const connector = document.createElement('div');
+                    connector.className = 'tree-connector';
+                    connector.innerHTML = `
+                        <span class="tree-arrow">→</span>
+                        ${edge.condition ? `<span class="tree-cond">${edge.condition}</span>` : ''}
+                    `;
+
+                    row.appendChild(connector);
+                    row.appendChild(buildBranch(edge.node));
+                    childrenCol.appendChild(row);
+                }
+
+                branch.appendChild(childrenCol);
+            }
+
+            return branch;
+        }
+
+        treeContainer.appendChild(buildBranch(rootNode));
+        wrapper.appendChild(treeContainer);
+        return wrapper;
+    }
+
+    async function processEvolutionStep(evolutionStep, container, treeTarget = null) {
         const speciesId = getIdFromUrl(evolutionStep.species.url);
 
         const [speciesInfo, pokemonDetails] = await Promise.all([
@@ -321,9 +426,13 @@ document.addEventListener('DOMContentLoaded', () => {
             );
         }
 
+        const baseArtworkId = pokemonDetails.id || speciesId;
+        const baseCardId = `card-${speciesId}-${container.children.length}`;
+
         const stepCard = createPokemonCard({
+            cardId: baseCardId,
             displayId: speciesId,
-            artworkId: pokemonDetails.id || speciesId,
+            artworkId: baseArtworkId,
             frenchName: speciesInfo.frenchName,
             category: speciesInfo.category,
             region: speciesInfo.region,
@@ -336,6 +445,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
         container.appendChild(stepCard);
 
+        const currentTreeNode = {
+            cardId: baseCardId,
+            artworkId: baseArtworkId,
+            name: speciesInfo.frenchName,
+            isMega: false,
+            isGmax: false,
+            specials: [],
+            children: []
+        };
+
+        if (treeTarget) {
+            if ('root' in treeTarget) treeTarget.root = currentTreeNode;
+            else treeTarget.node = currentTreeNode;
+        }
+
         // Méga-Évolutions éventuelles
         if (speciesInfo.megaVarieties.length > 0) {
             for (const megaVariety of speciesInfo.megaVarieties) {
@@ -346,8 +470,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 const megaDetails = await getPokemonDetails(megaVariety.pokemon.url);
                 const megaName = formatMegaName(speciesInfo.frenchName, megaVariety.pokemon.name);
+                const megaCardId = `card-mega-${megaDetails.id}-${container.children.length}`;
 
                 const megaCard = createPokemonCard({
+                    cardId: megaCardId,
                     displayId: speciesId,
                     artworkId: megaDetails.id,
                     frenchName: megaName,
@@ -361,6 +487,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
 
                 container.appendChild(megaCard);
+
+                currentTreeNode.specials.push({
+                    condition: "Méga",
+                    isMega: true,
+                    isGmax: false,
+                    node: {
+                        cardId: megaCardId,
+                        artworkId: megaDetails.id,
+                        name: megaName,
+                        isMega: true,
+                        isGmax: false,
+                        children: []
+                    }
+                });
             }
         }
 
@@ -374,8 +514,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 const gmaxDetails = await getPokemonDetails(gmaxVariety.pokemon.url);
                 const gmaxName = `${speciesInfo.frenchName} Gigamax`;
+                const gmaxCardId = `card-gmax-${gmaxDetails.id}-${container.children.length}`;
 
                 const gmaxCard = createPokemonCard({
+                    cardId: gmaxCardId,
                     displayId: speciesId,
                     artworkId: gmaxDetails.id,
                     frenchName: gmaxName,
@@ -389,6 +531,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
 
                 container.appendChild(gmaxCard);
+
+                currentTreeNode.specials.push({
+                    condition: "Gigamax",
+                    isMega: false,
+                    isGmax: true,
+                    node: {
+                        cardId: gmaxCardId,
+                        artworkId: gmaxDetails.id,
+                        name: gmaxName,
+                        isMega: false,
+                        isGmax: true,
+                        children: []
+                    }
+                });
             }
         }
 
@@ -399,16 +555,25 @@ document.addEventListener('DOMContentLoaded', () => {
                 arrowDiv.className = 'evolution-arrow';
                 arrowDiv.innerHTML = '↓';
 
+                let conditionText = "";
                 if (evolution.evolution_details.length > 0) {
-                    const condition = await getEvolutionCondition(evolution.evolution_details[0]);
+                    conditionText = await getEvolutionCondition(evolution.evolution_details[0]);
                     const conditionSpan = document.createElement('span');
                     conditionSpan.className = 'evolution-condition';
-                    conditionSpan.textContent = condition;
+                    conditionSpan.textContent = conditionText;
                     arrowDiv.appendChild(conditionSpan);
                 }
 
                 container.appendChild(arrowDiv);
-                await processEvolutionStep(evolution, container);
+
+                const childEdge = {
+                    condition: conditionText,
+                    isMega: false,
+                    isGmax: false,
+                    node: null
+                };
+                currentTreeNode.children.push(childEdge);
+                await processEvolutionStep(evolution, container, childEdge);
             }
         }
     }
@@ -470,7 +635,7 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
     }
 
-    function createPokemonCard({ displayId, artworkId, frenchName, category, region, description, details, forms, isMega, isGmax = false }) {
+    function createPokemonCard({ cardId, displayId, artworkId, frenchName, category, region, description, details, forms, isMega, isGmax = false }) {
         const pokepediaSlug = encodeURIComponent(frenchName.replace(/ /g, '_'));
         const pokepediaUrl = `https://www.pokepedia.fr/${pokepediaSlug}`;
 
@@ -489,6 +654,7 @@ document.addEventListener('DOMContentLoaded', () => {
             : '';
 
         const stepDiv = document.createElement('div');
+        stepDiv.id = cardId;
         stepDiv.className = `evolution-step${isMega ? ' mega-step' : ''}${isGmax ? ' gmax-step' : ''}`;
 
         stepDiv.innerHTML = `
