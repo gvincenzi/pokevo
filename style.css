@@ -870,3 +870,84 @@ footer .license {
     font-weight: 600;
     color: var(--text-muted);
 }
+
+/* Miniatura cliccabile nella card */
+.evolution-step img {
+    cursor: zoom-in;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.evolution-step img:hover {
+    transform: scale(1.06);
+    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.35);
+}
+
+/* Lightbox a tutto schermo */
+.lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    background-color: rgba(15, 23, 42, 0.88);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.2s ease-out;
+}
+
+.lightbox[hidden] {
+    display: none;
+}
+
+.lightbox-content {
+    position: relative;
+    max-width: 520px;
+    width: 100%;
+    background: linear-gradient(160deg, #ffffff 0%, #f1f5f9 100%);
+    border: 4px solid var(--dex-red);
+    border-radius: 22px;
+    padding: 24px 20px 18px 20px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
+.lightbox-content img {
+    width: 100%;
+    max-height: 68vh;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+}
+
+.lightbox-caption {
+    margin: 12px 0 0 0;
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-dark);
+}
+
+.lightbox-close {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background-color: var(--dex-red);
+    color: #ffffff;
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s, transform 0.15s;
+}
+
+.lightbox-close:hover {
+    background-color: var(--dex-red-dark);
+    transform: scale(1.08);
+}

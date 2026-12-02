@@ -2,6 +2,31 @@ document.addEventListener('DOMContentLoaded', () => {
     const searchBtn = document.getElementById('search-btn');
     const pokemonInput = document.getElementById('pokemon-input');
     const autocompleteList = document.getElementById('autocomplete-list');
+    const lightbox = document.getElementById('image-lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxCaption = document.getElementById('lightbox-caption');
+    const lightboxClose = document.getElementById('lightbox-close');
+
+    function openLightbox(src, title) {
+        lightboxImg.src = src;
+        lightboxImg.alt = title;
+        lightboxCaption.textContent = title;
+        lightbox.hidden = false;
+    }
+
+    function closeLightbox() {
+        lightbox.hidden = true;
+        lightboxImg.src = '';
+    }
+
+    lightboxClose.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) closeLightbox();
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !lightbox.hidden) closeLightbox();
+    });
+
 
     let frenchPokemonList = null;
     let frenchPokemonIndex = null;
@@ -519,6 +544,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             });
         }
+
+        const cardImgEl = stepDiv.querySelector('img');
+        cardImgEl.title = "Agrandir l'image";
+        cardImgEl.addEventListener('click', () => {
+            openLightbox(cardImgEl.src, frenchName);
+        });
 
         return stepDiv;
     }
