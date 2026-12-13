@@ -2,6 +2,22 @@ document.addEventListener('DOMContentLoaded', () => {
     const searchBtn = document.getElementById('search-btn');
     const pokemonInput = document.getElementById('pokemon-input');
     const autocompleteList = document.getElementById('autocomplete-list');
+
+    const resultsDiv = document.getElementById('results');
+    const homeTitle = document.getElementById('home-title');
+    const initialResultsHtml = resultsDiv.innerHTML;
+
+    function resetToHome() {
+        pokemonInput.value = '';
+        closeAutocomplete();
+        resultsDiv.innerHTML = initialResultsHtml;
+        pokemonInput.focus();
+    }
+
+    if (homeTitle) {
+        homeTitle.addEventListener('click', resetToHome);
+    }
+
     const lightbox = document.getElementById('image-lightbox');
     const lightboxImg = document.getElementById('lightbox-img');
     const lightboxCaption = document.getElementById('lightbox-caption');
@@ -269,7 +285,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     Bzzzt ?! Erreur : ${error.message}.<br><br>
                     Essayez avec un nom français (ex : bulbizarre, évoli, dracaufeu), anglais ou un numéro Pokédex (ex : 25).
                 </p>
+                <div class="quiz-actions">
+                    <button type="button" id="error-home-btn" class="back-link">← Accueil</button>
+                </div>
             `;
+            document.getElementById('error-home-btn').addEventListener('click', resetToHome);
         }
     }
 
@@ -284,12 +304,13 @@ document.addEventListener('DOMContentLoaded', () => {
         ]);
 
         const resultsDiv = document.getElementById('results');
-        resultsDiv.innerHTML = "<h2>Chaîne d'évolution</h2>";
-
-        if (treeData.root) {
-            resultsDiv.appendChild(renderEvolutionTree(treeData.root));
-        }
-
+        resultsDiv.innerHTML = `
+            <div class="results-header">
+                <h2>Chaîne d'évolution</h2>
+                <button type="button" id="reset-home-btn" class="back-link">← Accueil</button>
+            </div>
+        `;
+        document.getElementById('reset-home-btn').addEventListener('click', resetToHome);
         resultsDiv.appendChild(chainDiv);
     }
 

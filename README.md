@@ -1,6 +1,6 @@
-# POKEVO ⚡
+# POKEVO ⚡ — Motismart Pokédex & PokéQuiz
 
-**Pokevo** est une application web légère et rapide qui permet de découvrir en un clic la chaîne d'évolution complète d'un Pokémon, ses conditions d'évolution (niveau, pierre, échange, bonheur, etc.) ainsi qu'un accès direct à sa fiche sur **Poképédia**.
+**Pokevo** est une application web légère, rapide et responsive au design **Motismart** qui permet d'explorer en un clic la chaîne d'évolution complète d'un Pokémon, ses formes alternatives et de tester ses connaissances grâce au mini-jeu **PokéQuiz**.
 
 🌐 **Démo en ligne** : [https://gvincenzi.github.io/pokevo/](https://gvincenzi.github.io/pokevo/)
 
@@ -8,20 +8,33 @@
 
 ## ✨ Fonctionnalités
 
-- 🔍 **Recherche flexible** : cherchez un Pokémon par son **nom en français** (avec ou sans accents, ex. *bulbizarre*, *évoli*, *evoli*), son nom anglais ou son numéro Pokédex (ex. *25*).
-- 🔄 **Chaîne d'évolution complète** : affichage étape par étape avec les illustrations officielles.
-- 📋 **Conditions détaillées** : niveau requis, objet évolutif (en français), échange, bonheur, capacité connue, moment de la journée, etc.
-- 🔗 **Liens vers Poképédia** : cliquez sur le nom de n'importe quel Pokémon pour ouvrir sa page sur [Poképédia](https://www.pokepedia.fr/).
-- ⚡ **Rapide et sans serveur** : l'index des noms français est mis en cache localement dans le navigateur (`localStorage`).
+### 🔍 Pokédex & Recherche intelligente
+* **Recherche flexible** : cherchez un Pokémon par son **nom en français** (avec ou sans accents, ex. *bulbizarre*, *évoli*, *evoli*), son nom anglais ou son numéro Pokédex (ex. *25*).
+* **Autocomplétion instantanée** : suggestions dès 2 caractères avec mini-sprites, numéros Pokédex et navigation au clavier (`↑`, `↓`, `Entrée`, `Échap`).
+* **Interface Motismart** : design adaptatif plein écran sur smartphone, scanner animé pendant le chargement et retour rapide à l'accueil (`← Accueil` ou clic sur `POKEVO`).
+
+### 🌳 Arbre d'évolution & Fiches détaillées
+* **Arbre d'évolution interactif** : vue d'ensemble compacte en haut des résultats (horizontale sur ordinateur, verticale sur mobile) avec nœuds cliquables pour faire défiler jusqu'à la fiche correspondante.
+* **Toutes les évolutions et transformations** : conditions d'évolution en français (niveau, pierre, échange, bonheur, etc.), **Méga-Évolutions** et formes **Gigamax**.
+* **Formes et styles interactifs** : sélecteur intégré dans la fiche pour les Pokémon multi-formes (ex. *Plumeline*, *Zygarde*, formes régionales).
+* **Fiches complètes** : types, région d'origine, catégorie, description Pokédex, taille, poids, talents (dont talent caché), attaques de base et statistiques avec barres colorées.
+* **Visionneuse plein écran (Lightbox)** : cliquez sur n'importe quelle illustration pour l'afficher en grand format.
+* **Liens vers Poképédia** : cliquez sur le nom d'un Pokémon pour ouvrir directement sa fiche sur [Poképédia](https://www.pokepedia.fr/).
+
+### 🎮 Mini-jeu : PokéQuiz
+Accessible directement depuis le widget **PokéQuiz** sur la page d'accueil, avec **3 niveaux de difficulté** (5 questions par partie, +1 point par Pokémon trouvé et sauvegarde du record personnel dans le navigateur) :
+* **Jeune Dresseur** *(Facile)* : 1 Pokémon et 3 choix pour trouver son évolution directe.
+* **Champion Pokevo** *(Intermédiaire)* : 1 Pokémon et 6 choix pour retrouver toute sa lignée (Base / Niv. 1 / Niv. 2).
+* **Maître Pokevo** *(Difficile)* : 1 Pokémon et 12 choix incluant toutes les évolutions, **Méga-Évolutions** et **Gigamax**.
 
 ---
 
 ## 🛠️ Technologies utilisées
 
-- **HTML5**
-- **CSS3** (design rétro inspiré des jeux Pokémon, sans images externes)
-- **JavaScript Vanilla** (ES6+, `fetch`, `localStorage`)
-- **PokéAPI** (API REST + fichier CSV officiel des noms multilingues)
+* **HTML5**
+* **CSS3** (design Motismart responsive, sans frameworks)
+* **JavaScript Vanilla** (ES6+, `fetch`, `localStorage`)
+* **PokéAPI** (API REST + fichier CSV officiel des noms multilingues)
 
 ---
 
@@ -33,7 +46,7 @@ Aucune installation, aucun framework ni outil de build n'est nécessaire :
    ```bash
    git clone https://github.com/gvincenzi/pokevo.git
    ```
-2. Ouvrez simplement le fichier `index.html` dans votre navigateur web.
+2. Ouvrez simplement le fichier `index.html` dans votre navigateur web (ou via un serveur local).
 
 ---
 
@@ -41,23 +54,27 @@ Aucune installation, aucun framework ni outil de build n'est nécessaire :
 
 ```text
 pokevo/
-├── index.html   # Structure de l'application
-├── style.css    # Styles et thème rétro
-├── script.js    # Logique de recherche et appels à PokéAPI
-├── LICENSE      # Licence MIT
-└── README.md    # Documentation
+├── index.html     # Page principale (Pokédex Motismart)
+├── quiz.html      # Page dédiée au PokéQuiz
+├── style.css      # Styles, thème Motismart et responsive mobile
+├── script.js      # Logique de recherche, arbre d'évolution et fiches
+├── quiz.js        # Logique du PokéQuiz (3 niveaux et records)
+├── icon.svg       # Icône vectorielle Motismart (favicon)
+├── icon-180.png   # Icône pour l'écran d'accueil iOS / mobile
+├── LICENSE        # Licence MIT
+└── README.md      # Documentation
 ```
 
 ---
 
 ## 🙏 Crédits et données
 
-- Données et illustrations fournies par [PokéAPI](https://pokeapi.co/).
-- Liens encyclopédiques vers [Poképédia](https://www.pokepedia.fr/).
+* Données et illustrations fournies par [PokéAPI](https://pokeapi.co/).
+* Liens encyclopédiques vers [Poképédia](https://www.pokepedia.fr/).
 
 ---
 
-## 👤 Auteurs et Licence
+## 👥 Auteurs et Licence
 
 Créé par **Giuseppe Vincenzi** et **Liam Vincenzi**.
 

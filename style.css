@@ -241,7 +241,24 @@ h2 {
     border-radius: 14px;
     padding: 18px;
     border: 1px solid #e2e8f0;
-    min-height: 90px;
+}
+
+/* Header dei risultati con tasto Accueil */
+.results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.results-header h2 {
+    margin: 0;
+    padding: 0;
+    border-bottom: none;
 }
 
 .empty-state, .loading, .error {
@@ -473,7 +490,6 @@ footer .license {
     }
 
     .results {
-        flex: 1;
         padding: 14px;
     }
 
@@ -1165,4 +1181,448 @@ footer .license {
 @keyframes cardFlash {
     0%   { box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.85); }
     100% { box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05); }
+}
+
+/* Titolo cliccabile per tornare alla Home */
+.home-title {
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.home-title:hover {
+    opacity: 0.88;
+}
+
+/* Widget "App Motismart" per PokéQuiz */
+.quiz-widget {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border: 2px solid #38bdf8;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    text-decoration: none;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.quiz-widget:hover {
+    transform: translateY(-2px);
+    border-color: #7dd3fc;
+    box-shadow: 0 10px 24px rgba(14, 165, 233, 0.28);
+}
+
+.quiz-widget-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.25s ease;
+}
+
+.quiz-widget:hover .quiz-widget-icon {
+    transform: rotate(-12deg) scale(1.06);
+}
+
+.quiz-widget-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: 1;
+    min-width: 0;
+}
+
+.quiz-widget-title {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 1.08rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #ffffff;
+}
+
+.quiz-widget-sub {
+    font-size: 0.78rem;
+    color: #94a3b8;
+    line-height: 1.3;
+}
+
+.quiz-widget-cta {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: #0f172a;
+    background: linear-gradient(180deg, #7dd3fc 0%, #38bdf8 100%);
+    padding: 8px 14px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 0 #0284c7;
+}
+
+@media (max-width: 520px) {
+    .quiz-widget {
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .quiz-widget-cta {
+        padding: 7px 10px;
+        font-size: 0.78rem;
+    }
+}
+
+/* Barra superiore nella pagina Quiz */
+.quiz-nav {
+    display: flex;
+    justify-content: flex-start;
+    margin-bottom: 10px;
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #0369a1;
+    text-decoration: none;
+    background-color: #e0f2fe;
+    border: 1.5px solid #bae6fd;
+    padding: 6px 12px;
+    border-radius: 8px;
+    transition: background-color 0.15s;
+}
+
+.back-link:hover {
+    background-color: #bae6fd;
+}
+
+/* Scelta della difficoltà */
+.quiz-levels {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.level-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    padding: 16px 12px;
+    border-radius: 14px;
+    border: 2px solid #cbd5e1;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.level-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
+}
+
+.level-card.level-easy:hover   { border-color: #22c55e; }
+.level-card.level-medium:hover { border-color: #0ea5e9; }
+.level-card.level-hard:hover   { border-color: #a855f7; }
+
+.level-badge {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    color: #ffffff;
+}
+
+.level-easy .level-badge   { background-color: #16a34a; }
+.level-medium .level-badge { background-color: #0284c7; }
+.level-hard .level-badge   { background-color: #9333ea; }
+
+.level-title {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--text-dark);
+}
+
+.level-desc {
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+.level-record {
+    margin-top: auto;
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #0369a1;
+    background-color: #e0f2fe;
+    padding: 3px 8px;
+    border-radius: 6px;
+}
+
+/* HUD della partita */
+.quiz-hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    border-bottom: 2px solid #e2e8f0;
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.quiz-hud-level {
+    color: #0369a1;
+    background-color: #e0f2fe;
+    padding: 4px 10px;
+    border-radius: 999px;
+}
+
+.quiz-hud-progress {
+    color: var(--text-muted);
+}
+
+.quiz-hud-score {
+    color: #15803d;
+    background-color: #dcfce7;
+    padding: 4px 10px;
+    border-radius: 999px;
+}
+
+/* Pokémon da indovinare */
+.quiz-prompt-box {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 100%);
+    border: 2px solid #bae6fd;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+}
+
+.quiz-prompt-box img {
+    width: 86px;
+    height: 86px;
+    object-fit: contain;
+    background-color: #ffffff;
+    border-radius: 14px;
+    border: 2px solid #7dd3fc;
+    padding: 4px;
+    flex-shrink: 0;
+}
+
+.quiz-prompt-text h3 {
+    margin: 0 0 6px 0;
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 1.25rem;
+    color: var(--text-dark);
+}
+
+.quiz-prompt-text p {
+    margin: 0;
+    font-size: 0.86rem;
+    color: #0369a1;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+/* Griglia delle opzioni */
+.quiz-options-grid {
+    display: grid;
+    gap: 10px;
+}
+
+.quiz-options-grid.cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.quiz-options-grid.cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.quiz-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 8px;
+    border-radius: 12px;
+    border: 2px solid #cbd5e1;
+    background-color: #ffffff;
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.quiz-option:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: #38bdf8;
+}
+
+.quiz-option img {
+    width: 62px;
+    height: 62px;
+    object-fit: contain;
+}
+
+.quiz-option-name {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    line-height: 1.2;
+    word-break: break-word;
+}
+
+.quiz-option.selected {
+    border-color: #0284c7;
+    background-color: #e0f2fe;
+    box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.25);
+}
+
+.quiz-option.correct {
+    border-color: #16a34a;
+    background-color: #dcfce7;
+}
+
+.quiz-option.wrong {
+    border-color: #dc2626;
+    background-color: #fee2e2;
+}
+
+.quiz-option.missed {
+    border: 2px dashed #eab308;
+    background-color: #fef9c3;
+}
+
+/* Azioni e feedback del Quiz */
+.quiz-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.quiz-feedback {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-align: center;
+    padding: 8px 14px;
+    border-radius: 10px;
+}
+
+.quiz-feedback.ok  { color: #15803d; background-color: #dcfce7; }
+.quiz-feedback.ko  { color: #b91c1c; background-color: #fee2e2; }
+
+.quiz-btn-primary {
+    padding: 12px 24px;
+    background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    box-shadow: 0 3px 0 #0369a1;
+}
+
+.quiz-btn-primary:hover {
+    filter: brightness(1.08);
+}
+
+.quiz-btn-secondary {
+    padding: 10px 18px;
+    background-color: #f1f5f9;
+    color: var(--text-dark);
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.quiz-summary {
+    text-align: center;
+    padding: 16px 8px;
+}
+
+.quiz-summary-score {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--dex-red);
+    margin: 8px 0;
+}
+
+.quiz-summary-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+@media (max-width: 600px) {
+    .quiz-levels {
+        grid-template-columns: 1fr;
+    }
+
+    .quiz-options-grid.cols-4 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .quiz-prompt-box {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+/* Contatore selezioni massime (Opzione A) */
+.quiz-selection-counter {
+    display: inline-block;
+    margin-top: 8px;
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #0369a1;
+    background-color: #ffffff;
+    border: 1.5px solid #7dd3fc;
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
+.quiz-selection-counter.full {
+    color: #92400e;
+    background-color: #fef3c7;
+    border-color: #f59e0b;
+}
+
+.quiz-selection-counter.shake {
+    animation: counterShake 0.3s ease;
+}
+
+@keyframes counterShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
 }
