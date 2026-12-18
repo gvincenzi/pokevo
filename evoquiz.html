@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#dc2626">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Pokevo">
+    <title>EvoQuiz - Motismart</title>
+    <link rel="icon" type="image/svg+xml" href="icon.svg?v=3">
+    <link rel="icon" type="image/png" sizes="180x180" href="icon-180.png?v=3">
+    <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+    <link rel="stylesheet" href="style.css?v=18">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="pokedex-shell">
+        <div class="rotom-header">
+            <div class="rotom-eye rotom-eye-left"></div>
+            <div class="rotom-visor">
+                <span class="device-model">MOTISMART // EVOQUIZ</span>
+            </div>
+            <div class="rotom-eye rotom-eye-right"></div>
+        </div>
+
+        <div class="pokedex-screen">
+            <div class="quiz-nav">
+                <a href="index.html" class="back-link">← Retour au Pokédex</a>
+            </div>
+
+            <header>
+                <h1>EVOQUIZ</h1>
+                <p>Devinez comment ces Pokémon évoluent !</p>
+            </header>
+
+            <div id="evoquiz-container" class="results">
+                <!-- Le contenu du jeu s'affiche ici -->
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Données fournies par <a href="https://pokeapi.co/" target="_blank" rel="noopener noreferrer">PokéAPI</a></p>
+        <p class="license">
+            Créé par <strong>Giuseppe Vincenzi</strong> et <strong>Liam Vincenzi</strong> — Code libre et open source (Licence MIT).<br>
+            Tout le monde est libre d'utiliser cette application web et son code librement.
+        </p>
+    </footer>
+
+    <script src="evoquiz.js?v=18"></script>
+</body>
+</html>
