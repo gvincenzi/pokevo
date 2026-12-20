@@ -311,6 +311,9 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
         `;
         document.getElementById('reset-home-btn').addEventListener('click', resetToHome);
+        if (treeData.root) {
+            resultsDiv.appendChild(renderEvolutionTree(treeData.root));
+        }
         resultsDiv.appendChild(chainDiv);
     }
 
