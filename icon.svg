@@ -12,7 +12,7 @@
     </radialGradient>
   </defs>
 
-  <!-- Scocca rossa Motismart -->
+  <!-- Scocca rossa -->
   <rect x="16" y="16" width="480" height="480" rx="110" fill="url(#dexRed)" stroke="#7f1d1d" stroke-width="18"/>
 
   <!-- Visore centrale scuro -->

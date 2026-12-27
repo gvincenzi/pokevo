@@ -28,7 +28,7 @@ body {
     background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
 }
 
-/* Scocca Motismart */
+/* Scocca Pokédex */
 .pokedex-shell {
     max-width: 780px;
     margin: 0 auto;
@@ -1137,7 +1137,8 @@ footer a:hover {
 }
 
 footer .license {
-    margin-top: 6px;
+    max-width: 680px;
+    margin: 6px auto 0;
     color: #94a3b8;
     font-size: 0.72rem;
 }
